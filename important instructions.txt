@@ -1,0 +1,177 @@
+youtube analytics V3 api key 
+AIzaSyCRTtTxzHPSUDWwl8-o8i5ZJMWOZqUSQNg
+
+AIzaSyCRTtTxzHPSUDWwl8-o8i5ZJMWOZqUSQNg
+
+Create a YouTube Analytics Tool that allows users to search for any YouTube channel and display detailed analytics about the channel. The tool should fetch real-time data using the YouTube Data API v3 and display the information in a clean, modern, and futuristic design. The website should also include interactive charts for data visualization.
+
+Features and Functionalities
+Search Functionality:
+
+Users can input a YouTube channel name or URL.
+
+A "See Analytics" button triggers the search and fetches data.
+
+Analytics Display:
+
+Display the following details about the channel:
+
+Channel ID
+
+Channel Title (Name)
+
+Description
+
+Custom URL (Handle)
+
+Subscriber Count (if public)
+
+Video Count
+
+View Count (Lifetime Views)
+
+Channel Creation Date
+
+Profile Picture
+
+Country (if available)
+
+Channel Status (Active, Verified)
+
+Related Playlists
+
+Keywords
+
+All data should be displayed in separate blocks with clear headings and values.
+
+Total Revenue Calculation:
+
+Calculate the total revenue based on the channel's total views and country-specific RPM rates.
+the revenue should be display in cards separately based on monthly, weekly, daily, yearly 
+
+use the rpm rate according to the youtuber country and also provide a list dropdown list for the user to select the countries they want to check and according to that selected country the revenue should be display 
+
+Display the total revenue in a bold, futuristic red block with large text.
+
+Data Visualization:
+
+Include 6 interactive charts using Chart.js to visualize data:
+
+Subscriber Growth (Line Chart)
+
+Video Uploads (Bar Chart)
+
+Views Over Time (Pie Chart)
+
+Revenue Trends (Doughnut Chart)
+
+Engagement Metrics (Radar Chart)
+
+Audience Demographics (Polar Area Chart)
+
+Use placeholder data if real data is unavailable.
+
+Design and Layout:
+
+Header:
+
+A simple logo on the left (e.g., "Vidlytics").
+
+Navigation links on the right (e.g., TikTok, Instagram, Twitter). for just know we are working on youtube 
+
+Main Section:
+
+A large, eye-catching banner with bold white text: "YouTube Analytics."
+
+A short description below: "Get detailed insights into any YouTube channel."
+
+A central input box for users to paste a channel URL or search by channel name.
+
+A  "See Analytics" button next to the input box.
+
+Analytics Section:
+
+Display all channel analytics in a grid layout with separate blocks for each metric.
+
+
+Add hover effects and smooth transitions for blocks.
+
+Charts Section:
+
+Display 6 charts in a grid layout.
+
+Use a clean, white background for charts with contrasting colors.
+
+Footer:
+
+Links to Terms of Service, Privacy Policy, and Contact.
+
+Minimalistic design with a light-gray background.
+
+Error Handling:
+
+Handle cases where data is missing (e.g., relatedPlaylists or keywords).
+
+Display "N/A" for missing data.
+
+Show error messages if the API request fails or no channel is found.
+
+Fonts and Icons:
+
+Use Poppins for body text and Orbitron for headings.
+
+Include FontAwesome or Material Icons for any icons (if needed).
+
+Responsive Design:
+
+Ensure the website is fully responsive and works on all devices (desktop, tablet, mobile).
+
+Use media queries to adjust the layout for smaller screens.
+
+
+
+Animations:
+
+Add hover effects to buttons and analytics blocks.
+
+Use smooth transitions for all interactive elements.
+
+Example API Response Handling
+Search API:
+
+Endpoint: https://www.googleapis.com/youtube/v3/search?part=snippet&q={query}&type=channel&key={API_KEY}
+
+Extract channelId from the response.
+
+Channel Details API:
+
+Endpoint: https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics,status,brandingSettings&id={channelId}&key={API_KEY}
+
+Extract all required details (e.g., snippet, statistics, contentDetails, brandingSettings).
+
+Final Output
+The final website should:
+
+Display real-time YouTube channel analytics fetched from the API.
+
+Include interactive charts for data visualization.
+
+Be fully responsive and work seamlessly on all devices.
+
+Handle errors gracefully and display meaningful messages.
+also provide a UI interative feature theme so user ka choose the theme 
+
+
+
+
+
+Implement Channel Statistics tab content
+Add engagement metrics section
+Add audience breakdown section
+Add top-performing videos list
+Add channel growth summary
+Add export functionality
+Create backend endpoints for detailed analytics
+Implement tab content switching
+Add tooltips and help text
+Update CSS for new tab content

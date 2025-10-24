@@ -1,0 +1,627 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Vidlytics - YouTube Analytics Tool</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <!-- Top Header Row -->
+  <header class="top-header">
+    <div class="top-header-container">
+      <div class="logo">VIDLYTICS</div>
+      <div class="header-search">
+        <div class="search-box-wrapper">
+          <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.35-4.35"></path>
+          </svg>
+          <input 
+            type="text" 
+            id="channelSearch" 
+            class="header-search-input" 
+            placeholder="Search for channel name or paste URL..."
+            autocomplete="off"
+          />
+          <div id="searchSuggestions" class="search-suggestions" hidden></div>
+        </div>
+      </div>
+      <button id="searchBtn" class="header-search-btn">Search</button>
+      <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+        <span class="theme-icon">🌙</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Second Navigation Row -->
+  <nav class="secondary-nav">
+    <div class="secondary-nav-container">
+      <div class="platform-links">
+        <a href="#" class="platform-link active" data-platform="youtube">YouTube</a>
+        <a href="#" class="platform-link disabled">TikTok</a>
+        <a href="#" class="platform-link disabled">Facebook</a>
+        <a href="#" class="platform-link disabled">Twitter</a>
+        <a href="#" class="platform-link disabled">Instagram</a>
+      </div>
+      <div class="support-links">
+        <a href="#faq" class="support-link">FAQ</a>
+        <a href="#contact" class="support-link">Contact Support</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Banner Section -->
+  <section class="banner">
+    <div class="banner-content">
+      <h2 class="banner-title">YouTube Analytics</h2>
+      <p class="banner-subtitle">Get in-depth insights into any YouTube channel with YouTube Analytics. Instantly view performance metrics like views, subscribers, engagement, and content growth — all in one easy-to-use dashboard.</p>
+    </div>
+  </section>
+
+  <!-- Creator Count Section -->
+  <section class="creator-stats">
+    <div class="container">
+      <h3 class="section-title" style="margin-bottom:1rem;">Platform Overview</h3>
+      <p style="text-align:center;color:var(--text-secondary);margin-bottom:1rem;">Total Creators Tracked: <strong>92M</strong></p>
+    </div>
+    <div class="cards-row">
+      <button class="mini-card highlight clickable" data-platform="overview" aria-label="Total Creators">
+        <div class="mini-card-number">92M</div>
+        <div class="mini-card-label">Total Creators</div>
+      </button>
+      <button class="mini-card clickable" data-platform="youtube" aria-label="YouTube">
+        <div class="mini-card-number">70M</div>
+        <div class="mini-card-label">YouTube</div>
+      </button>
+      <button class="mini-card clickable" data-platform="instagram" aria-label="Instagram">
+        <div class="mini-card-number">11M</div>
+        <div class="mini-card-label">Instagram</div>
+      </button>
+      <button class="mini-card clickable" data-platform="tiktok" aria-label="TikTok">
+        <div class="mini-card-number">1.8M</div>
+        <div class="mini-card-label">TikTok</div>
+      </button>
+      <button class="mini-card clickable" data-platform="twitch" aria-label="Twitch">
+        <div class="mini-card-number">7.3M</div>
+        <div class="mini-card-label">Twitch</div>
+      </button>
+      <button class="mini-card clickable" data-platform="facebook" aria-label="Facebook">
+        <div class="mini-card-number">1.8M</div>
+        <div class="mini-card-label">Facebook</div>
+      </button>
+    </div>
+  </section>
+
+  <!-- Loading and Error States -->
+  <div id="searchError" class="error-message" hidden></div>
+  <div id="loading" class="loading" hidden>
+    <div class="spinner"></div>
+    <p>Fetching analytics...</p>
+  </div>
+
+  <!-- Channel Banner Section -->
+  <section id="channelBanner" class="channel-banner-section" hidden>
+    <div class="channel-banner-img" id="bannerImage"></div>
+    <div class="channel-profile-section">
+      <img id="channelProfilePic" class="channel-profile-pic" src="" alt="Profile">
+      <div class="channel-quick-stats">
+        <div class="quick-stat">
+          <div class="quick-stat-value" id="quickSubs">-</div>
+          <div class="quick-stat-label">Subscribers</div>
+        </div>
+        <div class="quick-stat">
+          <div class="quick-stat-value" id="quickViews">-</div>
+          <div class="quick-stat-label">Views</div>
+        </div>
+        <div class="quick-stat">
+          <div class="quick-stat-value" id="quickVideos">-</div>
+          <div class="quick-stat-label">Videos</div>
+        </div>
+        <div class="quick-stat">
+          <div class="quick-stat-value" id="quickCreated">-</div>
+          <div class="quick-stat-label">Created On</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Channel Tabs -->
+  <section id="channelTabs" class="channel-tabs-section" hidden>
+    <div class="container">
+      <div class="tabs-wrapper">
+        <button class="tab-button active" data-tab="statistics">Channel Statistics</button>
+        <button class="tab-button" data-tab="videos">Video Statistics</button>
+        <button class="tab-button" data-tab="projections">Future Projections</button>
+        <button class="tab-button" data-tab="similar">Similar Channels</button>
+        <button class="tab-button" data-tab="live">Live Subscriber Count</button>
+        <button class="tab-button" data-tab="achievements">Achievements</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tab Content Sections -->
+  <section id="tabContent" class="tab-content-section" hidden>
+    <div class="container">
+      <!-- Channel Statistics Tab -->
+      <div id="statsTabContent" class="tab-content active">
+        <!-- Date Range Selector -->
+        <div class="date-range-selector">
+          <label>Time Range:</label>
+          <button class="range-btn active" data-range="7">7 Days</button>
+          <button class="range-btn" data-range="30">30 Days</button>
+          <button class="range-btn" data-range="90">90 Days</button>
+          <button class="range-btn" data-range="365">365 Days</button>
+          <button class="range-btn" data-range="all">All Time</button>
+        </div>
+
+        <!-- Overview Card -->
+        <div class="overview-card">
+          <div class="overview-header">
+            <h3>Channel Overview</h3>
+            <div class="export-buttons">
+              <button class="export-btn" id="exportCSV">📊 Export CSV</button>
+              <button class="export-btn" id="exportPDF">📄 Export PDF</button>
+            </div>
+          </div>
+          <div class="overview-content">
+            <div class="overview-item">
+              <span class="overview-label">Channel Name:</span>
+              <span class="overview-value" id="overviewName">-</span>
+            </div>
+            <div class="overview-item">
+              <span class="overview-label">Category:</span>
+              <span class="overview-value" id="overviewCategory">-</span>
+            </div>
+            <div class="overview-item">
+              <span class="overview-label">Joined:</span>
+              <span class="overview-value" id="overviewJoined">-</span>
+            </div>
+            <div class="overview-item">
+              <span class="overview-label">Country:</span>
+              <span class="overview-value" id="overviewCountry">-</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Key Metrics Cards -->
+        <div class="metrics-grid">
+          <div class="metric-card" data-tooltip="Total number of channel subscribers">
+            <div class="metric-icon">👥</div>
+            <div class="metric-value" id="metricSubs">-</div>
+            <div class="metric-label">Total Subscribers</div>
+            <div class="metric-change" id="metricSubsChange">-</div>
+          </div>
+          <div class="metric-card" data-tooltip="Total lifetime views across all videos">
+            <div class="metric-icon">👁️</div>
+            <div class="metric-value" id="metricViews">-</div>
+            <div class="metric-label">Total Views</div>
+            <div class="metric-change" id="metricViewsChange">-</div>
+          </div>
+          <div class="metric-card" data-tooltip="Total number of videos uploaded">
+            <div class="metric-icon">🎬</div>
+            <div class="metric-value" id="metricVideos">-</div>
+            <div class="metric-label">Total Videos</div>
+            <div class="metric-change" id="metricVideosChange">-</div>
+          </div>
+          <div class="metric-card" data-tooltip="Average views per month">
+            <div class="metric-icon">📈</div>
+            <div class="metric-value" id="metricMonthlyViews">-</div>
+            <div class="metric-label">Avg Monthly Views</div>
+            <div class="metric-change" id="metricMonthlyChange">-</div>
+          </div>
+          <div class="metric-card" data-tooltip="Estimated monthly revenue based on RPM">
+            <div class="metric-icon">💰</div>
+            <div class="metric-value" id="metricRevenue">-</div>
+            <div class="metric-label">Est. Monthly Revenue</div>
+            <div class="metric-change" id="metricRevenueChange">-</div>
+          </div>
+          <div class="metric-card" data-tooltip="Average duration viewers watch videos">
+            <div class="metric-icon">⏱️</div>
+            <div class="metric-value" id="metricDuration">-</div>
+            <div class="metric-label">Avg View Duration</div>
+            <div class="metric-change" id="metricDurationChange">-</div>
+          </div>
+        </div>
+
+        <!-- Time Series Charts -->
+        <div class="timeseries-section">
+          <h3>Performance Over Time</h3>
+          <div class="timeseries-grid">
+            <div class="chart-container">
+              <h4>Daily Views</h4>
+              <canvas id="dailyViewsChart"></canvas>
+            </div>
+            <div class="chart-container">
+              <h4>Daily Subscribers</h4>
+              <canvas id="dailySubsChart"></canvas>
+            </div>
+            <div class="chart-container">
+              <h4>Watch Time (Minutes)</h4>
+              <canvas id="watchTimeChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Engagement Metrics -->
+        <div class="engagement-section">
+          <h3>Engagement Metrics</h3>
+          <div class="engagement-grid">
+            <div class="engagement-card">
+              <div class="engagement-label">Avg View Duration</div>
+              <div class="engagement-value" id="engagementDuration">-</div>
+            </div>
+            <div class="engagement-card">
+              <div class="engagement-label">Watch Percentage</div>
+              <div class="engagement-value" id="engagementWatch">-</div>
+            </div>
+            <div class="engagement-card">
+              <div class="engagement-label">Avg Likes per Video</div>
+              <div class="engagement-value" id="engagementLikes">-</div>
+            </div>
+            <div class="engagement-card">
+              <div class="engagement-label">Avg Comments per Video</div>
+              <div class="engagement-value" id="engagementComments">-</div>
+            </div>
+            <div class="engagement-card">
+              <div class="engagement-label">Engagement Rate</div>
+              <div class="engagement-value" id="engagementRate">-</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Audience Breakdown -->
+        <div class="audience-section">
+          <h3>Audience Breakdown</h3>
+          <div class="audience-grid">
+            <div class="audience-chart">
+              <h4>Top Countries</h4>
+              <canvas id="countriesChart"></canvas>
+            </div>
+            <div class="audience-chart">
+              <h4>Age & Gender Distribution</h4>
+              <canvas id="demographicsChartNew"></canvas>
+            </div>
+            <div class="audience-chart">
+              <h4>Device Breakdown</h4>
+              <canvas id="devicesChart"></canvas>
+            </div>
+            <div class="audience-chart">
+              <h4>Traffic Sources</h4>
+              <canvas id="trafficChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Top Performing Videos -->
+        <div class="videos-section">
+          <h3>Top Performing Videos</h3>
+          <div class="videos-table-wrapper">
+            <table class="videos-table" id="topVideosTable">
+              <thead>
+                <tr>
+                  <th>Thumbnail</th>
+                  <th class="sortable" data-sort="title">Title</th>
+                  <th class="sortable" data-sort="views">Views</th>
+                  <th class="sortable" data-sort="duration">Avg Duration</th>
+                  <th class="sortable" data-sort="date">Upload Date</th>
+                </tr>
+              </thead>
+              <tbody id="videosTableBody">
+                <!-- Will be populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Growth Summary -->
+        <div class="growth-summary">
+          <h3>Channel Growth Summary</h3>
+          <div class="growth-grid">
+            <div class="growth-card">
+              <div class="growth-period">Last 30 Days</div>
+              <div class="growth-items">
+                <div class="growth-item">
+                  <span>Subscribers:</span>
+                  <span class="growth-value" id="growth30Subs">-</span>
+                </div>
+                <div class="growth-item">
+                  <span>Views:</span>
+                  <span class="growth-value" id="growth30Views">-</span>
+                </div>
+                <div class="growth-item">
+                  <span>Videos:</span>
+                  <span class="growth-value" id="growth30Videos">-</span>
+                </div>
+              </div>
+            </div>
+            <div class="growth-card">
+              <div class="growth-period">Last 90 Days</div>
+              <div class="growth-items">
+                <div class="growth-item">
+                  <span>Subscribers:</span>
+                  <span class="growth-value" id="growth90Subs">-</span>
+                </div>
+                <div class="growth-item">
+                  <span>Views:</span>
+                  <span class="growth-value" id="growth90Views">-</span>
+                </div>
+                <div class="growth-item">
+                  <span>Videos:</span>
+                  <span class="growth-value" id="growth90Videos">-</span>
+                </div>
+              </div>
+            </div>
+            <div class="growth-card">
+              <div class="growth-period">Last 365 Days</div>
+              <div class="growth-items">
+                <div class="growth-item">
+                  <span>Subscribers:</span>
+                  <span class="growth-value" id="growth365Subs">-</span>
+                </div>
+                <div class="growth-item">
+                  <span>Views:</span>
+                  <span class="growth-value" id="growth365Views">-</span>
+                </div>
+                <div class="growth-item">
+                  <span>Videos:</span>
+                  <span class="growth-value" id="growth365Videos">-</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Video Statistics Tab -->
+      <div id="videosTabContent" class="tab-content">
+        <div class="coming-soon">
+          <h3>Video Statistics</h3>
+          <p>Detailed video-by-video analytics coming soon...</p>
+        </div>
+      </div>
+
+      <!-- Future Projections Tab -->
+      <div id="projectionsTabContent" class="tab-content">
+        <div class="coming-soon">
+          <h3>Future Projections</h3>
+          <p>AI-powered growth predictions coming soon...</p>
+        </div>
+      </div>
+
+      <!-- Similar Channels Tab -->
+      <div id="similarTabContent" class="tab-content">
+        <div class="coming-soon">
+          <h3>Similar Channels</h3>
+          <p>Find channels similar to this one...</p>
+        </div>
+      </div>
+
+      <!-- Live Subscriber Count Tab -->
+      <div id="liveTabContent" class="tab-content">
+        <div class="coming-soon">
+          <h3>Live Subscriber Count</h3>
+          <p>Real-time subscriber tracking coming soon...</p>
+        </div>
+      </div>
+
+      <!-- Achievements Tab -->
+      <div id="achievementsTabContent" class="tab-content">
+        <div class="coming-soon">
+          <h3>Achievements</h3>
+          <p>Channel milestones and achievements...</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Old Analytics Section (keeping for revenue) -->
+  <section id="analyticsSection" class="analytics-section" hidden>
+    <div class="container">
+      <!-- Channel Header -->
+      <div class="channel-header">
+        <img id="channelAvatar" class="channel-avatar" src="" alt="Channel Avatar">
+        <div class="channel-info">
+          <h2 id="channelTitle" class="channel-title"></h2>
+          <p id="channelHandle" class="channel-handle"></p>
+        </div>
+      </div>
+
+      <!-- Revenue Section with Country Selector -->
+      <div class="revenue-section">
+        <div class="revenue-header">
+          <h3>Estimated Revenue</h3>
+          <select id="countrySelector" class="country-selector">
+            <option value="">Loading countries...</option>
+          </select>
+        </div>
+        <div class="revenue-cards">
+          <div class="revenue-card">
+            <div class="revenue-label">Daily</div>
+            <div class="revenue-value" id="revenueDaily">$0</div>
+          </div>
+          <div class="revenue-card">
+            <div class="revenue-label">Weekly</div>
+            <div class="revenue-value" id="revenueWeekly">$0</div>
+          </div>
+          <div class="revenue-card">
+            <div class="revenue-label">Monthly</div>
+            <div class="revenue-value" id="revenueMonthly">$0</div>
+          </div>
+          <div class="revenue-card">
+            <div class="revenue-label">Yearly</div>
+            <div class="revenue-value" id="revenueYearly">$0</div>
+          </div>
+        </div>
+        <div class="revenue-total">
+          <span class="revenue-total-label">Total Lifetime Revenue:</span>
+          <span class="revenue-total-value" id="revenueTotal">$0</span>
+        </div>
+      </div>
+
+      <!-- Analytics Grid -->
+      <div class="analytics-grid">
+        <div class="analytics-block">
+          <div class="block-label">Channel ID</div>
+          <div class="block-value" id="channelId">-</div>
+        </div>
+        <div class="analytics-block">
+          <div class="block-label">Subscribers</div>
+          <div class="block-value" id="subscriberCount">-</div>
+        </div>
+        <div class="analytics-block">
+          <div class="block-label">Total Videos</div>
+          <div class="block-value" id="videoCount">-</div>
+        </div>
+        <div class="analytics-block">
+          <div class="block-label">Total Views</div>
+          <div class="block-value" id="viewCount">-</div>
+        </div>
+        <div class="analytics-block">
+          <div class="block-label">Created On</div>
+          <div class="block-value" id="publishedAt">-</div>
+        </div>
+        <div class="analytics-block">
+          <div class="block-label">Country</div>
+          <div class="block-value" id="country">-</div>
+        </div>
+        <div class="analytics-block">
+          <div class="block-label">Channel Status</div>
+          <div class="block-value" id="channelStatus">-</div>
+        </div>
+        <div class="analytics-block">
+          <div class="block-label">Privacy Status</div>
+          <div class="block-value" id="privacyStatus">-</div>
+        </div>
+      </div>
+
+      <!-- Description Block -->
+      <div class="description-block">
+        <div class="block-label">Description</div>
+        <div class="block-value" id="description">-</div>
+      </div>
+
+      <!-- Keywords Block -->
+      <div class="keywords-block">
+        <div class="block-label">Keywords</div>
+        <div class="block-value" id="keywords">-</div>
+      </div>
+
+      <!-- Charts Section -->
+      <div class="charts-section">
+        <h3 class="section-title">Data Visualization</h3>
+        <div class="charts-grid">
+          <div class="chart-card">
+            <h4 class="chart-title">Subscriber Growth</h4>
+            <canvas id="subscriberChart"></canvas>
+          </div>
+          <div class="chart-card">
+            <h4 class="chart-title">Video Uploads</h4>
+            <canvas id="uploadsChart"></canvas>
+          </div>
+          <div class="chart-card">
+            <h4 class="chart-title">Views Distribution</h4>
+            <canvas id="viewsChart"></canvas>
+          </div>
+          <div class="chart-card">
+            <h4 class="chart-title">Revenue Trends</h4>
+            <canvas id="revenueChart"></canvas>
+          </div>
+          <div class="chart-card">
+            <h4 class="chart-title">Engagement Metrics</h4>
+            <canvas id="engagementChart"></canvas>
+          </div>
+          <div class="chart-card">
+            <h4 class="chart-title">Audience Demographics</h4>
+            <canvas id="demographicsChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ Section -->
+  <section id="faq" class="faq-section">
+    <div class="container">
+      <h2 class="section-heading">Frequently Asked Questions</h2>
+      <div class="faq-list">
+        <div class="faq-item">
+          <button class="faq-question">
+            <span>What is YouTube Analytics?</span>
+            <span class="faq-icon">+</span>
+          </button>
+          <div class="faq-answer">
+            <p>YouTube Analytics is a comprehensive tool that provides detailed insights into any YouTube channel's performance, including views, subscribers, engagement metrics, and revenue estimates.</p>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question">
+            <span>How accurate are the revenue estimates?</span>
+            <span class="faq-icon">+</span>
+          </button>
+          <div class="faq-answer">
+            <p>Revenue estimates are based on country-specific RPM (Revenue Per Mille) rates and total channel views. While they provide a good approximation, actual earnings may vary based on factors like content type, audience demographics, and monetization strategies.</p>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question">
+            <span>Can I track multiple channels?</span>
+            <span class="faq-icon">+</span>
+          </button>
+          <div class="faq-answer">
+            <p>Yes! You can search and analyze any YouTube channel by entering its name or URL. The tool fetches real-time data from YouTube's API.</p>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question">
+            <span>Is this tool free to use?</span>
+            <span class="faq-icon">+</span>
+          </button>
+          <div class="faq-answer">
+            <p>Yes, Vidlytics is completely free to use. We provide comprehensive analytics without any subscription fees.</p>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question">
+            <span>What data sources do you use?</span>
+            <span class="faq-icon">+</span>
+          </button>
+          <div class="faq-answer">
+            <p>We use the official YouTube Data API v3 to fetch real-time channel statistics, video information, and performance metrics directly from YouTube.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer id="contact" class="footer">
+    <div class="footer-container">
+      <div class="footer-section">
+        <h3>About</h3>
+        <ul class="footer-links">
+          <li><a href="#">About Us</a></li>
+          <li><a href="#">Terms of Service</a></li>
+          <li><a href="#">Privacy Policy</a></li>
+        </ul>
+      </div>
+      <div class="footer-section">
+        <h3>Contact Us</h3>
+        <ul class="footer-contacts">
+          <li><strong>Muhammad Ayaz</strong><br>Phone: 03105772596</li>
+          <li><strong>Ghulam Mustafa</strong><br>Phone: +92 344 5756355</li>
+        </ul>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2025 Vidlytics. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
